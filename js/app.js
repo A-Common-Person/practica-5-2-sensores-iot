@@ -73,6 +73,10 @@ function evaluate(now) {
   const ok=canRead(now) && (!remote || (!simulation() && wsReady && api.token));
   if(control.held && (!ok || c.fault)) { disarm(c.fault ?? 'Faltan lecturas recientes o se perdió la conexión.',true); return; }
   const held=control.held;
+  if (held && remote && pendingStop && control.active===STOP) {
+    control.pending=null;
+    return;
+  }
   const accel=fresh(motion,now) ? motion : null;
   if ((control.shake.sign || control.pulseEnd!==null) && !accel?.linear) {
     disarm('Aceleración perdida durante la sacudida',true); return;
@@ -104,7 +108,11 @@ function tick(){
   put('sourceBadge',sensorLabel);
   if(sensors.enabled && now-sensorStarted>3500 && !live && !base && !fault) put('hint','El navegador concedió acceso pero aún no entrega orientación válida.');
   put('gesture',!live || !base?'Pendiente de calibración':c.fault || (control.pulseEnd!==null?nameOf(control.active):touch?nameOf(touch):c.code===STOP?'Neutral':nameOf(c.code)));
-  if(control.held && !fault) put('hint',control.needNeutral?'Vuelve al centro y mantén neutral 250 ms.':'Listo para mover · mantén la habilitación y luego inclina el teléfono.');
+  if(control.held && !fault) {
+    const guidance=c.crossing?'Cambio de dirección · mantén la nueva inclinación en un solo eje.':control.needNeutral?'Vuelve al centro y mantén neutral 250 ms.':'Listo para mover · mantén la habilitación y luego inclina el teléfono.';
+    put('hint',guidance);
+    if(c.crossing) put('gesture','Cambio de dirección · en pausa');
+  }
   showState();
 }
 async function check(){

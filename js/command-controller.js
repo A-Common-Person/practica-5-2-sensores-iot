@@ -18,7 +18,7 @@ export class Controller {
     this.neutralSince = null;
   }
   iniciar(ready, candidate) {
-    if (this.held || !ready || candidate?.fault || candidate?.code !== STOP) return false;
+    if (this.held || !ready || candidate?.fault || candidate?.crossing || candidate?.code !== STOP) return false;
     this.reset();
     this.held = true;
     this.needNeutral = true;
@@ -38,6 +38,16 @@ export class Controller {
   actualizar({now, candidate, vertical, motionTime, touch, ready}) {
     if (!this.held) return;
     if (!ready || candidate.fault) { this.detener(); return; }
+    if (candidate.crossing) {
+      if (touch) { this.detener(); return; }
+      this.pending = null;
+      this.neutralSince = null;
+      if (this.pulseEnd !== null || this.shake.sign) this.needNeutral = true;
+      this.pulseEnd = null;
+      this.shake = {};
+      this.transition(STOP);
+      return;
+    }
     if (this.pulseEnd !== null) {
       if (now >= this.pulseEnd) {
         this.pulseEnd = null;

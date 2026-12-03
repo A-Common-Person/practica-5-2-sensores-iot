@@ -27,7 +27,7 @@ test('Cruce de norte y calibración en reposo',()=>{
 test('Ruido, histéresis, conflicto, cabina y datos obsoletos',()=>{
   assert.equal(orientation({...p,gamma:9.5},p).code,9);
   assert.equal(orientation({...p,gamma:8},p,3).code,3);
-  assert.match(orientation({...p,gamma:12,beta:15},p).fault,/Conflicto/);
+  assert.equal(orientation({...p,gamma:12,beta:15},p).crossing,true);
   assert.match(orientation({...p,alpha:18},p).fault,/izquierda/);
   assert.match(orientation({...p,alpha:342},p).fault,/derecha/);
   assert.equal(orientation({...p,beta:null},p).code,STOP);
@@ -113,3 +113,15 @@ test('STOP invalida acuse tardío y distingue WSS ajeno o de otra unidad',async(
   assert.ok(!logs.some(msg=>msg.startsWith('HTTP 201 · 2')));pub.clear();
 });
 
+
+test('De avance a derecha pasando por dos ejes, sin soltar la habilitación',()=>{
+  const {control,tick,output}=rig();
+  tick(300,1);tick(550,1);
+  const diagonal={candidate:orientation({...p,beta:-18,gamma:15},p)};
+  tick(600,9,diagonal);tick(800,9,diagonal);
+  assert.equal(control.held,true);
+  assert.deepEqual(output,[1,9]);
+  tick(850,3);tick(1099,3);assert.deepEqual(output,[1,9]);
+  tick(1100,3);assert.deepEqual(output,[1,9,3]);
+  control.detener();assert.deepEqual(output,[1,9,3,9]);
+});

@@ -21,7 +21,7 @@ export function orientation(pose, base, previous = STOP, config = rules) {
     const code = angle < 0 ? negative : positive;
     if (Math.abs(angle) >= threshold - (previous === code ? config.hysteresis : 0)) candidates.push(code);
   }
-  if (candidates.length > 1) return {code: STOP, fault: 'Conflicto entre ejes'};
+  if (candidates.length > 1) return {code: STOP, crossing:true};
   if (typeof candidates[0] === 'string') return {code: STOP, fault: 'Giro de ' + candidates[0] + ' · sin mando en el carrito'};
   return {code: candidates[0] ?? STOP};
 }
@@ -33,7 +33,7 @@ export function neutralPreparado(samples, base, now, config=rules) {
   const recent=samples.slice(first);
   return recent.length>=2 && recent.every(s=>{
     const c=orientation(s,base,STOP,config);
-    return fresh(s,now) && c.code===STOP && !c.fault;
+    return fresh(s,now) && c.code===STOP && !c.fault && !c.crossing;
   });
 }
 
