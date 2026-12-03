@@ -60,7 +60,7 @@ const sensors=sensorManager(acceptPose,acceptMotion);
 const ws=monitor((message,ok)=>{put('ws',message); wsReady=ok;},e=>{
   const line=[e.evento,e.comando,e.codigo,e.id_evento,e.timestamp].filter(v=>v!=null).join(' · ');
   put('event',line); log('WSS · '+line); publication.event(e);
-},reason=>{wsReady=false; if(remote && control.held) disarm(reason,true);});
+},reason=>{wsReady=false; if(remote && control.held) disarm(reason,true);},()=>api.token);
 function canRead(now){
   return (simulation() || (sensors.enabled && portrait())) && fresh(pose,now) && fresh(motion,now) && (motion.linear || motion.gravity) && base;
 }
@@ -82,8 +82,8 @@ function simulate(now){
   let z=0;
   if(simShake) {
     const dt=now-simShake.start;
-    if(dt<100) z=8*simShake.sign;
-    else if(dt<220) z=-8*simShake.sign;
+    if(dt<90) z=8*simShake.sign;
+    else if(dt>=170 && dt<280) z=-8*simShake.sign;
     else simShake=null;
   }
   motion={linear:{x:0,y:0,z},gravity:{x:0,y:0,z:z+9.81},t:now};
@@ -176,6 +176,7 @@ el('activate').onclick=async()=>{
 };
 function clearSession(){
   loginVersion++;api.clear();el('password').value='';el('submit').disabled=false;
+  ws.start();
   el('login').hidden=false;el('logout').hidden=true;put('account','Sesión pendiente');
   put('catalog','El catálogo de la unidad se consulta al iniciar sesión.');
   for(const b of el('manual').children) b.disabled=false;
@@ -200,7 +201,7 @@ el('login').onsubmit=async e=>{
   try{
     const name=await session.login(el('email').value.trim(),el('password').value);
     if(version!==loginVersion)return;
-    api.token=session.token;api.catalog=session.catalog;fault='';
+    api.token=session.token;api.catalog=session.catalog;fault='';ws.start();
     put('account','Sesión activa · '+name);el('login').hidden=true;el('logout').hidden=false;
     put('catalog','Catálogo habilitado · '+[...api.catalog].map(([k,v])=>k+' '+v).join(' / '));
     const labOnly=[...labels.keys()].filter(code=>!api.catalog.has(code));

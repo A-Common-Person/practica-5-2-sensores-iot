@@ -1,6 +1,6 @@
 import {vehicle,wsUrl} from './config.js';
 const types=new Set(['estado_actual','movimiento','demo_movimiento','gesto_simulado']);
-export function monitor(status,receive,lost) {
+export function monitor(status,receive,lost,sessionToken) {
   let socket=null, timer, retry, attempt=0;
   function close() {
     clearTimeout(timer); clearTimeout(retry);
@@ -8,6 +8,8 @@ export function monitor(status,receive,lost) {
   }
   function connect() {
     close();
+    const token=sessionToken();
+    if (!token) { status('Requiere sesión CONTROL',false); return; }
     status('Conectando…',false);
     const ws=new WebSocket(wsUrl); socket=ws;
     function fail(reason,permanent=false) {
@@ -19,7 +21,11 @@ export function monitor(status,receive,lost) {
       retry=setTimeout(connect,delay);
     }
     timer=setTimeout(()=>fail('Sin evento inicial'),9000);
-    ws.onopen=()=>{ if(socket===ws) status('Esperando evento de unidad 1',false); };
+    ws.onopen=()=>{
+      if(socket!==ws) return;
+      ws.send(JSON.stringify({tipo:'autenticar',token}));
+      status('Autenticando · unidad 1',false);
+    };
     ws.onerror=()=>{ if(socket===ws) lost('Error de transporte WSS'); };
     ws.onclose=e=>fail('Cierre WSS '+e.code,[1008,4401,4403,4404].includes(e.code));
     ws.onmessage=e=>{

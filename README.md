@@ -14,7 +14,7 @@ El teléfono convierte orientación y aceleración en transiciones del catálogo
 
 ### Ensayo en escritorio
 
-Sirve la carpeta con Live Server o ejecuta `python -m http.server 5500 --bind 127.0.0.1` y abre `http://127.0.0.1:5500/`. Elige **Simulador de escritorio**, espera medio segundo y calibra. Mantén H y mueve un deslizador con el ratón. Para la pala, centra los tres ejes y pulsa **Sacudir arriba** o **Sacudir abajo** manteniendo H. El simulador genera muestras en el navegador y bloquea el selector AWS. El monitor WSS de lectura puede mostrar eventos externos en ambos modos.
+Sirve la carpeta con Live Server o ejecuta `python -m http.server 5500 --bind 127.0.0.1` y abre `http://127.0.0.1:5500/`. Elige **Simulador de escritorio**, espera medio segundo y calibra. Mantén H y mueve un deslizador con el ratón. Para la pala, centra los tres ejes y pulsa **Sacudir arriba** o **Sacudir abajo** manteniendo H. El simulador genera muestras en el navegador y bloquea el selector AWS. En GitHub Pages el monitor WSS solicita una sesión CONTROL. Al salir del modo AWS se cierra esa conexión.
 
 ## Gestos y mandos originales
 
@@ -43,7 +43,7 @@ Origen REST `https://vehiculo-iot-erik.duckdns.org`. Origen web permitido `https
 | GET /vehiculos/1 | Bearer | 200 con id_vehiculo, activo y nombre |
 | GET /vehiculos/1/comandos | Bearer | 200 con filas que incluyen id_comando, codigo, activo y nombre. 401 sin sesión |
 | POST /vehiculos/1/laboratorio/gestos | Bearer, JSON con codigo entero e id_evento UUID v4 | 201 con evento gesto_simulado, id_vehiculo, codigo e id_evento. Se muestra el detalle de 403 o 422 |
-| WSS /ws/vehiculos/1 | Monitor público de lectura | estado_actual al suscribirse y eventos posteriores con timestamp. Se correlacionan los propios por UUID, unidad, tipo y código |
+| WSS /ws/vehiculos/1 | Postman externo: monitor público de la unidad 1. Pages: primera trama JSON con tipo autenticar y token de sesión | estado_actual al suscribirse y eventos posteriores con timestamp. Se correlacionan los propios por UUID, unidad, tipo y código |
 
 El GET de catálogo informa qué movimientos tiene habilitados la configuración física. La ruta de **laboratorio** tiene su propia lista de doce códigos originales y puede simularlos aunque alguno esté ausente en ese GET. Esta distinción corrige el problema anterior con Retroceder. Si el servidor devuelve 422 para un código de la tabla, consulta el detalle en la consola y verifica la versión desplegada de la ruta de laboratorio (corrección previa `5070f12`).
 
@@ -51,7 +51,7 @@ El backend consulta permisos y catálogo en RDS y difunde el evento de laborator
 
 ### Fallos y recuperación
 
-- `1006` indica cierre anormal, con varias causas posibles. `1011` indica fallo del servidor. Comprueba primero /health y después el evento inicial en Postman. La app hace hasta tres reintentos con espera creciente y conserva el desarme. El puente Vercel de 5.1 está restringido al origen de esa práctica. Pages abre el canal AWS directo.
+- `1006` indica cierre anormal, con varias causas posibles. `1011` indica fallo del servidor. Comprueba primero /health y después el evento inicial en Postman. La app hace hasta tres reintentos con espera creciente y conserva el desarme. El puente Vercel de 5.1 está restringido al origen de esa práctica. Pages abre el canal AWS directo después del login. El servidor espera la trama de autenticación dentro de cinco segundos. Un 4401 indica que falta una sesión válida y un 4403, permisos de lectura.
 - La página oculta, un conflicto, un sensor perdido o un cierre WSS desarman el control. Si estaba habilitado en AWS, se intenta STOP por REST. Una pérdida de red deja incierta la recepción. Las respuestas HTTP antiguas se ignoran tras STOP. Una orden que ya llegó al servidor podría completarse después. La temporización de motores y el watchdog corresponden al futuro firmware.
 - Las credenciales se introducen en el navegador mediante HTTPS. El token queda en memoria. Los eventos remotos se muestran como texto. Las lecturas crudas de sensores permanecen en el teléfono.
 

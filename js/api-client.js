@@ -1,6 +1,6 @@
 import {apiBase, unit, vehicle, labels, STOP} from './config.js';
 export class Api {
-  constructor(fetcher=fetch) { this.fetcher=fetcher; this.clear(); }
+  constructor(fetcher=(url,options)=>fetch(url,options)) { this.fetcher=fetcher; this.clear(); }
   clear() { this.token=null; this.catalog=new Map(); }
   async request(path, {method='GET', body, token=this.token}={}) {
     const headers = {};
