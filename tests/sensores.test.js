@@ -125,3 +125,19 @@ test('De avance a derecha pasando por dos ejes, sin soltar la habilitación',()=
   tick(1100,3);assert.deepEqual(output,[1,9,3]);
   control.detener();assert.deepEqual(output,[1,9,3,9]);
 });
+
+for(const [sign,code] of [[-1,6],[1,5]]) test('Frenado suave con cruce de ejes · '+code,()=>{
+  const {tick,output}=rig();
+  const crossing={code:9,crossing:true};
+  tick(360,9,{vertical:0.8});
+  for(const [t,a] of [[400,3.2],[440,3.7],[475,0.5],[520,-2.7],[550,-2.9]])
+    tick(t,9,{candidate:crossing,vertical:sign*a});
+  tick(1050);
+  assert.deepEqual(output,[code,9]);
+});
+test('Una sola muestra leve seguida de frenado fuerte no invierte el gesto',()=>{
+  const onset=shakeStep({},-3.2,500);
+  const brake=shakeStep(onset.state,7,630);
+  assert.equal(brake.code,undefined);
+  assert.equal(shakeStep(brake.state,-6,660).code,undefined);
+});

@@ -106,6 +106,7 @@ function tick(){
   renderPose(live?pose:null,moving?motion:null,live?relative(pose,base):null);
   const sensorLabel=simulation()?'Simulador local':!sensors.enabled?'Sin sensores':!portrait()?'Usar en vertical':!live?'Esperando orientación':!moving || !motion?.linear?'Inclinación disponible · pala sin datos':'Sensores activos';
   put('sourceBadge',sensorLabel);
+  put('shakeStatus',control.shake.sign ? (control.shake.sign>0?'Impulso hacia arriba':'Impulso hacia abajo')+' · esperando frenado' : control.shakeDetail || 'Esperando gesto vertical');
   if(sensors.enabled && now-sensorStarted>3500 && !live && !base && !fault) put('hint','El navegador concedió acceso pero aún no entrega orientación válida.');
   put('gesture',!live || !base?'Pendiente de calibración':c.fault || (control.pulseEnd!==null?nameOf(control.active):touch?nameOf(touch):c.code===STOP?'Neutral':nameOf(c.code)));
   if(control.held && !fault) {

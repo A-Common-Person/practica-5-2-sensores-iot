@@ -30,7 +30,7 @@ Sirve la carpeta con Live Server o ejecuta `python -m http.server 5500 --bind 12
 
 El mapeo usa los códigos originales y la función mecánica identificada por el operador. Los códigos 7 y 8 carecen de mecanismo físico. El 14 ejecuta la demo integrada y queda fuera del laboratorio de gestos. Los mandos 3 y 4 giran la cabina. Los mandos 10 y 11 hacen avanzar una sola oruga.
 
-Los umbrales iniciales son 10° para β/γ y 15° para α, con histéresis de 3° para desplazamiento y estabilidad de 250 ms. α usa distancia circular. La sacudida usa la componente vertical mundial de la aceleración lineal. Exige una primera fase de al menos 5 m/s² seguida de frenado contrario entre 100 y 300 ms. Produce un pulso de 500 ms y un bloqueo de 800 ms desde el frenado. Si el navegador solo entrega aceleración con gravedad, se muestra la lectura y se deshabilitan las sacudidas. La velocidad angular mide grados/s y no interviene en este mapeo. Los signos y umbrales deben comprobarse en el teléfono utilizado.
+Los umbrales iniciales son 10° para β/γ y 15° para α, con histéresis de 3° para desplazamiento y estabilidad de 250 ms. α usa distancia circular. La sacudida usa la componente vertical mundial de la aceleración lineal. Reconoce un impulso de 5 m/s² o uno más suave de 2.75 m/s² sostenido durante 35 ms. Confirma el frenado contrario entre 100 y 300 ms con 5 m/s² o con 2.25 m/s² durante 20 ms. Produce un pulso de 500 ms y un bloqueo de 800 ms desde el frenado. Si el navegador solo entrega aceleración con gravedad, se muestra la lectura y se deshabilitan las sacudidas. La velocidad angular mide grados/s y no interviene en este mapeo. Los signos y umbrales deben comprobarse en el teléfono utilizado.
 
 ## Contratos de AWS
 
