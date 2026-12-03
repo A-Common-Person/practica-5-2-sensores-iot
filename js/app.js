@@ -1,5 +1,5 @@
 import {labels, manualCodes, STOP, rules} from './config.js';
-import {relative,orientation,calibrate,fresh,neutralPreparado} from './orientation-engine.js';
+import {relative,orientation,armTilt,calibrate,fresh,neutralPreparado} from './orientation-engine.js';
 import {vertical} from './shake-engine.js';
 import {Controller} from './command-controller.js';
 import {Api} from './api-client.js';
@@ -66,7 +66,7 @@ function canRead(now){
   return (simulation() || (sensors.enabled && portrait())) && fresh(pose,now) && base;
 }
 function candidate(){
-  return orientation(pose,base,lastGesture);
+  return el('armMode').value==='tilt' ? armTilt(pose,base,lastGesture) : orientation(pose,base,lastGesture);
 }
 function evaluate(now) {
   const c=candidate();
@@ -77,7 +77,7 @@ function evaluate(now) {
     control.pending=null;
     return;
   }
-  const accel=fresh(motion,now) ? motion : null;
+  const accel=el('armMode').value==='shake' && fresh(motion,now) ? motion : null;
   if ((control.shake.sign || control.pulseEnd!==null) && !accel?.linear) {
     disarm('Aceleración perdida durante la sacudida',true); return;
   }
@@ -133,7 +133,7 @@ function arm(){
     note(c.fault && base ? c.fault : 'Se requiere calibración, posición neutral y lecturas recientes. En AWS, también sesión y WSS.'); return;
   }
   fault=''; el('hold').setAttribute('aria-pressed','true');
-  if(neutralPreparado(history,base,now) && Math.abs(vertical(motion?.linear,pose) ?? 0)<rules.shake) control.needNeutral=false;
+  if(neutralPreparado(history,base,now) && (el('armMode').value!=='shake' || Math.abs(vertical(motion?.linear,pose) ?? 0)<rules.shake)) control.needNeutral=false;
   note(control.needNeutral?'Mantén neutral hasta que aparezca Listo para inclinar.':'Listo para inclinar.'); showState();
 }
 function endHold(){if(control.held) disarm('Habilitación liberada · DETENER');}
@@ -158,14 +158,23 @@ window.addEventListener('keydown',e=>{
   }
 });
 window.addEventListener('keyup',e=>{if(hotkey && e.key.toLowerCase()==='h'){hotkey=false;endHold();}});
-for(const code of manualCodes) {
-  const b=document.createElement('button'); b.textContent=nameOf(code);b.dataset.code=code;
+el('armMode').onchange=()=>{
+  disarm('Cambio de control del brazo');lastGesture=null;
+  const mode=el('armMode').value;
+  el('armButtons').hidden=mode!=='buttons';
+  el('manual').hidden=mode==='tilt';
+  for(const id of ['up','down']) el(id).disabled=mode!=='shake';
+  put('armGuide',mode==='tilt'?'Inclina hacia delante para subir y hacia atrás para bajar. Vuelve al centro para detener. La conducción queda en pausa.':mode==='shake'?'Eleva o baja el teléfono y frena el gesto.':'Mantén habilitado y presiona Subir brazo o Bajar brazo con otro dedo.');
+};
+el('armMode').onchange();
+for(const code of [5,6,...manualCodes]) {
+  const b=document.createElement('button'); b.textContent=code===5?'Subir brazo · 5':code===6?'Bajar brazo · 6':nameOf(code);b.dataset.code=code;
   bindHold(b,()=>{
     if(!control.held){note('Primero mantén la habilitación en neutral.');return;}
     if(touch!==null && touch!==code){disarm('Dos mandos simultáneos',true);return;}
     touch=code;
   },()=>{if(touch===code){touch=null;control.pending=null;control.transition(STOP);}});
-  el('manual').append(b);
+  el(code===5 || code===6?'armButtons':'manual').append(b);
 }
 el('stop').onclick=()=>{
   const active=control.held; disarm('DETENER manual'); fault='';

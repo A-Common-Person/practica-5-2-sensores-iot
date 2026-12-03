@@ -14,7 +14,7 @@ El teléfono convierte orientación y aceleración en transiciones del catálogo
 
 ### Ensayo en escritorio
 
-Sirve la carpeta con Live Server o ejecuta `python -m http.server 5500 --bind 127.0.0.1` y abre `http://127.0.0.1:5500/`. Elige **Simulador de escritorio**, espera medio segundo y calibra. Mantén H y mueve un deslizador con el ratón. Para la pala, centra los tres ejes y pulsa **Sacudir arriba** o **Sacudir abajo** manteniendo H. El simulador genera muestras en el navegador y bloquea el selector AWS. En GitHub Pages el monitor WSS solicita una sesión CONTROL. Al salir del modo AWS se cierra esa conexión.
+Sirve la carpeta con Live Server o ejecuta `python -m http.server 5500 --bind 127.0.0.1` y abre `http://127.0.0.1:5500/`. Elige **Simulador de escritorio**, espera medio segundo y calibra. Mantén H y mueve un deslizador con el ratón. Para probar la sacudida, selecciona **Sacudida vertical** en Control del brazo, vuelve a habilitar, centra los tres ejes y pulsa **Sacudir arriba** o **Sacudir abajo** manteniendo H. El simulador genera muestras en el navegador y bloquea el selector AWS. En GitHub Pages el monitor WSS solicita una sesión CONTROL. Al salir del modo AWS se cierra esa conexión.
 
 ## Gestos y mandos originales
 
@@ -23,7 +23,9 @@ Sirve la carpeta con Live Server o ejecuta `python -m http.server 5500 --bind 12
 | Inclinar hacia delante / hacia atrás | Avanzar / retroceder | 1 / 2 |
 | Inclinar a izquierda / derecha | Avance con una oruga en diagonal izquierda / derecha | 10 / 11 |
 | Rotar a izquierda / derecha | Girar la cabina a izquierda / derecha | 4 / 3 |
-| Sacudir arriba / abajo y frenar | Subir / bajar brazo (pala) | 5 / 6 |
+| Botones Subir / Bajar (predeterminado) | Subir / bajar brazo al mantener el mando | 5 / 6 |
+| Inclinación suave hacia delante / atrás (modo solo brazo) | Subir / bajar desde 8° relativos, volver al centro para detener | 5 / 6 |
+| Sacudir arriba / abajo y frenar (opcional) | Subir / bajar brazo (pala) | 5 / 6 |
 | Volver a neutral / detener | DETENER | 9 |
 | Botones de diagonal izquierda / derecha | Diagonal izquierda / derecha | 10 / 11 |
 | Botones de velocidad, sonido, luz | Velocidad, sonido, luz | 12 / 13 / 15 |

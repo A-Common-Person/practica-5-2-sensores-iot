@@ -9,6 +9,13 @@ export function relative(p, base) {
   return {alpha: circular(p.alpha-base.alpha), beta: circular(p.beta-base.beta), gamma: p.gamma-base.gamma};
 }
 
+export function armTilt(pose, base, previous) {
+  const d=relative(pose,base);
+  if (!d) return {code:STOP,fault:'Orientación inválida'};
+  const code=d.beta<0 ? 5 : 6;
+  return {code:Math.abs(d.beta)>=(previous===code ? 5 : 8) ? code : STOP};
+}
+
 export function orientation(pose, base, previous = STOP, config = rules) {
   const d = relative(pose, base);
   if (!d) return {code: STOP, fault: 'Orientación inválida'};
