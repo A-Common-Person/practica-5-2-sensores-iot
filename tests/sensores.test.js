@@ -1,12 +1,20 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {orientation,relative,calibrate,fresh} from '../js/orientation-engine.js';
+import {orientation,relative,calibrate,fresh,neutralPreparado} from '../js/orientation-engine.js';
 import {vertical,shakeStep} from '../js/shake-engine.js';
 import {Controller} from '../js/command-controller.js';
 import {Api} from '../js/api-client.js';
 import {Publication} from '../js/publication.js';
 import {labels} from '../js/config.js';
 const p={alpha:0,beta:0,gamma:0}, STOP=9;
+test('Al presionar se reconoce el neutral estable anterior, con lecturas válidas',()=>{
+  const history=[0,80,160,240,320].map(t=>({...p,t}));
+  assert.equal(neutralPreparado(history,p,320),true);
+  assert.equal(neutralPreparado(history.slice(2),p,320),false);
+  assert.equal(neutralPreparado(history,p,2000),false);
+  history[2].beta=20;
+  assert.equal(neutralPreparado(history,p,320),false);
+});
 for(const [axis,value,code] of [['beta',-11,1],['beta',10,2],['gamma',10,3],['gamma',-12,4],['alpha',4,9]]) {
   test('Orientación '+axis+' '+value,()=>assert.equal(orientation({...p,[axis]:value},p).code,code));
 }

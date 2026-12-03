@@ -27,6 +27,16 @@ export function orientation(pose, base, previous = STOP, config = rules) {
 }
 
 // Media circular de una ventana en reposo. El rango impide calibrar durante una maniobra.
+export function neutralPreparado(samples, base, now, config=rules) {
+  const first=samples.findLastIndex(s=>s.t<=now-config.stable);
+  if(first<0 || !fresh(samples.at(-1),now)) return false;
+  const recent=samples.slice(first);
+  return recent.length>=2 && recent.every(s=>{
+    const c=orientation(s,base,STOP,config);
+    return fresh(s,now) && c.code===STOP && !c.fault;
+  });
+}
+
 export function calibrate(samples, now) {
   const window = samples.filter(s => fresh(s,now) && now - s.t <= 650);
   if (window.length < 3 || !window.every(validPose) || window.at(-1).t-window[0].t < 350)

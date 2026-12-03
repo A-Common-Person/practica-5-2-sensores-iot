@@ -3,8 +3,8 @@ import {STOP,vehicle} from './config.js';
 // Cada transición tiene un UUID. Una parada invalida respuestas HTTP antiguas.
 // El historial del monitor sigue mostrando también los eventos anteriores a la parada.
 export class Publication {
-  constructor(api, report, fail, confirmed) {
-    Object.assign(this,{api,report,fail,confirmed});
+  constructor(api, report, fail, confirmed, movementStatus=()=>{}) {
+    Object.assign(this,{api,report,fail,confirmed,movementStatus});
     this.epoch=0; this.awaiting=new Map(); this.busy=false;
   }
   clear() {
@@ -31,16 +31,19 @@ export class Publication {
     const row={code,http:false,ws:false};
     this.awaiting.set(id,row);
     this.busy=true; this.report('Enviando · '+code+' · '+id);
+    this.movementStatus(code,'Enviando · '+id);
     row.timer=setTimeout(()=>{
       this.finish(id);
       if (this.epoch===epoch) this.fail('Falta acuse HTTP o evento WSS para '+code+' · '+id);
     },9500);
     try {
       await this.api.publish(code,id);
+      this.movementStatus(code,'HTTP 201 · '+id);
       row.http=true;
       if (row.ws) this.finish(id);
       if (this.epoch===epoch) this.report('HTTP 201 · '+code+' · '+id);
     } catch(error) {
+      this.movementStatus(code,error.message+' · '+id);
       this.finish(id);
       if (this.epoch===epoch) this.fail(error.message);
     } finally {

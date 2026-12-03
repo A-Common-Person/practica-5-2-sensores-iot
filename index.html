@@ -25,10 +25,10 @@
 <h3>Mecanismos y diagonales</h3><div class="buttons" id="manual"></div><p class="small">Con la habilitación presionada, mantén un mando con otro dedo.</p></section></div>
 <section class="panel events"><div class="section-head"><h2>Registro de la unidad</h2><button id="connect">Comprobar conexión</button></div>
 <div class="indicators"><span>API <b id="api">Sin verificar</b></span><span>RDS <b id="rds">Sin verificar</b></span><span>WSS <b id="ws">Sin verificar</b></span></div>
-<dl><dt>Gesto detectado</dt><dd id="gesture">—</dd><dt>Orden solicitada</dt><dd id="command">—</dd><dt>Respuesta HTTP</dt><dd id="http">Sin envío</dd><dt>Último evento WSS</dt><dd id="event">Esperando conexión</dd><dt>Último movimiento propio por WSS</dt><dd id="match">Pendiente</dd></dl>
+<dl><dt>Gesto detectado</dt><dd id="gesture">—</dd><dt>Orden solicitada</dt><dd id="command">—</dd><dt>Respuesta HTTP</dt><dd id="http">Sin envío</dd><dt>HTTP del movimiento anterior a DETENER</dt><dd id="moveHttp">Sin movimiento solicitado</dd><dt>Último evento WSS</dt><dd id="event">Esperando conexión</dd><dt>Último movimiento propio por WSS</dt><dd id="match">Pendiente</dd></dl>
 <details><summary>Consola con hora</summary><ol id="log"></ol></details>
 <details><summary>Gestos y códigos del carrito</summary><p>Adelante y atrás usan 1 y 2. La inclinación a la izquierda usa 4 y a la derecha, 3. Las sacudidas suben (5) y bajan (6) la pala. El giro de cabina se detecta en α y bloquea el movimiento porque el carrito carece de ese mecanismo. Volver a neutral solicita DETENER (9).</p><p id="catalog">El catálogo de la unidad se consulta al iniciar sesión.</p></details></section>
 <footer>Práctica 5.2 · A-Common-Person · Bootstrap 5</footer></main>
-<div class="dock"><div class="wrap dock-inner"><div><small>Estado del control</small><strong id="state" role="status">DESARMADO</strong></div>
+<div class="dock"><div class="wrap dock-inner"><div><small>Estado del control</small><small id="holdHelp">Mantén presionado al inclinar</small><strong id="state" role="status">DESARMADO</strong></div>
 <button class="hold" id="hold">Mantener habilitado</button><button class="stop" id="stop">■ DETENER</button></div></div>
 <script type="module" src="./js/app.js"></script></body></html>

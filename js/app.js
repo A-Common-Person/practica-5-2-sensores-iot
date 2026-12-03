@@ -1,5 +1,5 @@
 import {labels, manualCodes, STOP, rules} from './config.js';
-import {relative,orientation,calibrate,fresh} from './orientation-engine.js';
+import {relative,orientation,calibrate,fresh,neutralPreparado} from './orientation-engine.js';
 import {vertical} from './shake-engine.js';
 import {Controller} from './command-controller.js';
 import {Api} from './api-client.js';
@@ -20,7 +20,7 @@ const publication=new Publication(api, message=>{put('http',message); log(messag
 }, e=>{
   if (e.codigo!==STOP) put('match',nameOf(e.codigo)+' · '+e.id_evento);
   log('WSS propio · '+nameOf(e.codigo)+' · '+e.id_evento);
-});
+}, (code,message)=>{if(code!==STOP){put('moveHttp',nameOf(code)+' · '+message); log(nameOf(code)+' · '+message);}});
 const control=new Controller(code=>{
   put('command',nameOf(code)); log((remote?'AWS':'Local')+' · '+nameOf(code));
   if (!remote) return;
@@ -37,6 +37,7 @@ function disarm(reason,error=false) {
   showState();
 }
 function showState(){
+  put('holdHelp',fault || (control.held ? (control.needNeutral ? 'Mantén el teléfono en neutral' : 'Listo para inclinar') : 'Mantén presionado al inclinar'));
   put('state',fault?'ERROR':control.held?(remote?(publication.busy?'ENVIANDO':'ARMADO'):'LOCAL'):'DESARMADO');
 }
 function resetReadings(){
@@ -124,7 +125,8 @@ function arm(){
     note(c.fault && base ? c.fault : 'Se requiere calibración, posición neutral y lecturas recientes. En AWS, también sesión y WSS.'); return;
   }
   fault=''; el('hold').setAttribute('aria-pressed','true');
-  note('Mantén la posición neutral un instante y realiza el gesto.'); showState();
+  if(neutralPreparado(history,base,now) && Math.abs(vertical(motion?.linear,pose) ?? 0)<rules.shake) control.needNeutral=false;
+  note(control.needNeutral?'Mantén neutral hasta que aparezca Listo para inclinar.':'Listo para inclinar.'); showState();
 }
 function endHold(){if(control.held) disarm('Habilitación liberada · DETENER');}
 function bindHold(button,down,up){
