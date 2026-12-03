@@ -15,7 +15,7 @@ test('Al presionar se reconoce el neutral estable anterior, con lecturas válida
   history[2].beta=20;
   assert.equal(neutralPreparado(history,p,320),false);
 });
-for(const [axis,value,code] of [['beta',-11,1],['beta',10,2],['gamma',10,3],['gamma',-12,4],['alpha',4,9]]) {
+for(const [axis,value,code] of [['beta',-11,1],['beta',10,2],['gamma',10,11],['gamma',-12,10],['alpha',4,9]]) {
   test('Orientación '+axis+' '+value,()=>assert.equal(orientation({...p,[axis]:value},p).code,code));
 }
 test('Cruce de norte y calibración en reposo',()=>{
@@ -26,10 +26,10 @@ test('Cruce de norte y calibración en reposo',()=>{
 });
 test('Ruido, histéresis, conflicto, cabina y datos obsoletos',()=>{
   assert.equal(orientation({...p,gamma:9.5},p).code,9);
-  assert.equal(orientation({...p,gamma:8},p,3).code,3);
+  assert.equal(orientation({...p,gamma:8},p,11).code,11);
   assert.equal(orientation({...p,gamma:12,beta:15},p).crossing,true);
-  assert.match(orientation({...p,alpha:18},p).fault,/izquierda/);
-  assert.match(orientation({...p,alpha:342},p).fault,/derecha/);
+  assert.equal(orientation({...p,alpha:18},p).code,4);
+  assert.equal(orientation({...p,alpha:342},p).code,3);
   assert.equal(orientation({...p,beta:null},p).code,STOP);
   assert.equal(fresh({t:0},901),false);
   assert.equal(fresh({t:201},200),false);

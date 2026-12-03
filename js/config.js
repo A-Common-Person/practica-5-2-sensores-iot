@@ -8,7 +8,7 @@ export const rules = Object.freeze({
   shake: 5, brakeMin: 100, brakeMax: 300, cooldown: 800, pulse: 500
 });
 export const labels = new Map([
-  [1,'Avanzar'], [2,'Retroceder'], [3,'Girar a la derecha'], [4,'Girar a la izquierda'],
+  [1,'Avanzar'], [2,'Retroceder'], [3,'Girar cabina a la derecha'], [4,'Girar cabina a la izquierda'],
   [5,'Subir pala'], [6,'Bajar pala'], [9,'DETENER'], [10,'Diagonal izquierda'],
   [11,'Diagonal derecha'], [12,'Velocidad'], [13,'Sonido'], [15,'Luz']
 ]);

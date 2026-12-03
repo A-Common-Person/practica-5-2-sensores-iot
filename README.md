@@ -21,14 +21,14 @@ Sirve la carpeta con Live Server o ejecuta `python -m http.server 5500 --bind 12
 | Entrada desde la posición calibrada | Comando original | Código |
 |---|---|---|
 | Inclinar hacia delante / hacia atrás | Avanzar / retroceder | 1 / 2 |
-| Inclinar a izquierda / derecha | Girar a izquierda / derecha | 4 / 3 |
-| Rotar a izquierda / derecha | Cabina independiente ausente en el firmware. Se muestra el gesto y se desarma si estaba habilitado | Sin código de cabina |
+| Inclinar a izquierda / derecha | Avance con una oruga en diagonal izquierda / derecha | 10 / 11 |
+| Rotar a izquierda / derecha | Girar la cabina a izquierda / derecha | 4 / 3 |
 | Sacudir arriba / abajo y frenar | Subir / bajar brazo (pala) | 5 / 6 |
 | Volver a neutral / detener | DETENER | 9 |
 | Botones de diagonal izquierda / derecha | Diagonal izquierda / derecha | 10 / 11 |
 | Botones de velocidad, sonido, luz | Velocidad, sonido, luz | 12 / 13 / 15 |
 
-El firmware de la unidad y el listado de la ruta de laboratorio sustentan esta correspondencia. Los códigos 7 y 8 carecen de mecanismo físico. El 14 ejecuta la demo integrada y queda fuera del laboratorio de gestos. En particular, **3 y 4 giran las orugas**. La función de cabina de la consigna necesita un contrato y mecanismo diferentes.
+El mapeo usa los códigos originales y la función mecánica identificada por el operador. Los códigos 7 y 8 carecen de mecanismo físico. El 14 ejecuta la demo integrada y queda fuera del laboratorio de gestos. Los mandos 3 y 4 giran la cabina. Los mandos 10 y 11 hacen avanzar una sola oruga.
 
 Los umbrales iniciales son 10° para β/γ y 15° para α, con histéresis de 3° para desplazamiento y estabilidad de 250 ms. α usa distancia circular. La sacudida usa la componente vertical mundial de la aceleración lineal. Exige una primera fase de al menos 5 m/s² seguida de frenado contrario entre 100 y 300 ms. Produce un pulso de 500 ms y un bloqueo de 800 ms desde el frenado. Si el navegador solo entrega aceleración con gravedad, se muestra la lectura y se deshabilitan las sacudidas. La velocidad angular mide grados/s y no interviene en este mapeo. Los signos y umbrales deben comprobarse en el teléfono utilizado.
 
@@ -77,7 +77,7 @@ Al integrar en CONTROL, comparte su sesión y cliente REST mediante el adaptador
 | Prueba | Qué observar |
 |---|---|
 | A · teléfono local | Anotar modelo, navegador, permiso, seis lecturas en reposo y neutral calibrado |
-| B · órdenes | Cada gesto o botón compatible produce un código y un UUID visibles en HTTP y en Postman. Cabina muestra la limitación |
+| B · órdenes | Cada gesto o botón compatible produce un código y un UUID visibles en HTTP y en Postman. Comprobar por separado ambas rotaciones de cabina y ambas diagonales |
 | C · estabilidad | Cruce 359°/0°, cambio de dirección, sacudidas con frenado, pulso y retorno a neutral. Comprobar movimiento y STOP por separado |
 | D · fallos | Desconectar WSS, interrumpir la red y provocar error HTTP en un entorno de ensayo. Verificar desarme y rearme manual sin reenvío |
 | E · presentación | Probar pantalla vertical, horizontal, permiso denegado y ausencia de sensores. Abrir la URL HTTPS publicada |

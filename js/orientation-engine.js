@@ -13,8 +13,8 @@ export function orientation(pose, base, previous = STOP, config = rules) {
   const d = relative(pose, base);
   if (!d) return {code: STOP, fault: 'Orientación inválida'};
   const axes = [
-    [d.beta, 1, 2, config.tilt], [d.gamma, 4, 3, config.tilt],
-    [d.alpha, 'cabina derecha', 'cabina izquierda', config.yaw]
+    [d.beta, 1, 2, config.tilt], [d.gamma, 10, 11, config.tilt],
+    [d.alpha, 3, 4, config.yaw]
   ];
   const candidates = [];
   for (const [angle, negative, positive, threshold] of axes) {
@@ -22,7 +22,6 @@ export function orientation(pose, base, previous = STOP, config = rules) {
     if (Math.abs(angle) >= threshold - (previous === code ? config.hysteresis : 0)) candidates.push(code);
   }
   if (candidates.length > 1) return {code: STOP, crossing:true};
-  if (typeof candidates[0] === 'string') return {code: STOP, fault: 'Giro de ' + candidates[0] + ' · sin mando en el carrito'};
   return {code: candidates[0] ?? STOP};
 }
 
