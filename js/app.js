@@ -84,7 +84,7 @@ function simulate(now){
     const dt=now-simShake.start;
     if(dt<90) z=8*simShake.sign;
     else if(dt>=170 && dt<280) z=-8*simShake.sign;
-    else simShake=null;
+    else if(dt>=280) simShake=null;
   }
   motion={linear:{x:0,y:0,z},gravity:{x:0,y:0,z:z+9.81},t:now};
 }
