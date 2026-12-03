@@ -30,9 +30,9 @@ export class Api {
   }
   async publish(codigo,id_evento) {
     if (!this.token || !labels.has(codigo)) throw Error('Código o sesión de laboratorio inválidos.');
-    const result = await this.request(unit+'/laboratorio/gestos',{method:'POST',body:{codigo,id_evento}});
+    const result = await this.request(unit+'/sensores/movimientos',{method:'POST',body:{codigo,id_evento}});
     const e=result.data;
-    if (result.status!==201 || e?.id_vehiculo!==vehicle || e.evento!=='gesto_simulado' || e.codigo!==codigo || e.id_evento!==id_evento)
+    if (result.status!==201 || e?.id_vehiculo!==vehicle || e.evento!=='movimiento' || e.codigo!==codigo || e.id_evento!==id_evento)
       throw Error('Acuse HTTP inesperado para el código '+codigo);
     return result;
   }

@@ -51,7 +51,7 @@ function acceptPose(p){
 }
 function acceptMotion(m){
   const delayed=motion && (m.t<motion.t || m.t-motion.t>rules.stale);
-  if(delayed && control.held) disarm('Pérdida de acelerómetro',true);
+  if(delayed && control.held && (control.shake.sign || control.pulseEnd!==null)) disarm('Pérdida de acelerómetro durante la sacudida',true);
   if(delayed && m.t<motion.t) {motion=null; return;}
   motion=m;
   if (control.held) evaluate(performance.now());
@@ -59,10 +59,10 @@ function acceptMotion(m){
 const sensors=sensorManager(acceptPose,acceptMotion);
 const ws=monitor((message,ok)=>{put('ws',message); wsReady=ok;},e=>{
   const line=[e.evento,e.comando,e.codigo,e.id_evento,e.timestamp].filter(v=>v!=null).join(' · ');
-  put('event',line); log('WSS · '+line); publication.event(e);
+  put('event',JSON.stringify(e)); log('WSS · '+line); publication.event(e);
 },reason=>{wsReady=false; if(remote && control.held) disarm(reason,true);},()=>api.token);
 function canRead(now){
-  return (simulation() || (sensors.enabled && portrait())) && fresh(pose,now) && fresh(motion,now) && (motion.linear || motion.gravity) && base;
+  return (simulation() || (sensors.enabled && portrait())) && fresh(pose,now) && base;
 }
 function candidate(){
   return orientation(pose,base,lastGesture);
@@ -72,7 +72,11 @@ function evaluate(now) {
   const ok=canRead(now) && (!remote || (!simulation() && wsReady && api.token));
   if(control.held && (!ok || c.fault)) { disarm(c.fault ?? 'Faltan lecturas recientes o se perdió la conexión.',true); return; }
   const held=control.held;
-  control.actualizar({now,candidate:c,vertical:vertical(motion?.linear,pose),motionTime:motion?.t,touch,ready:ok});
+  const accel=fresh(motion,now) ? motion : null;
+  if ((control.shake.sign || control.pulseEnd!==null) && !accel?.linear) {
+    disarm('Aceleración perdida durante la sacudida',true); return;
+  }
+  control.actualizar({now,candidate:c,vertical:vertical(accel?.linear,pose),motionTime:accel?.t,touch,ready:ok});
   if(held && !control.held) {disarm('Conflicto entre mecanismo y gesto.',true);return;}
   lastGesture=c.code;
 }
@@ -95,10 +99,11 @@ function tick(){
   const c=candidate();
   const live=fresh(pose,now),moving=fresh(motion,now);
   renderPose(live?pose:null,moving?motion:null,live?relative(pose,base):null);
-  const sensorLabel=simulation()?'Simulador local':!sensors.enabled?'Sin sensores':!portrait()?'Usar en vertical':!live || !moving?'Esperando lecturas':!motion?.linear?'Pala sin datos lineales':'Sensores activos';
+  const sensorLabel=simulation()?'Simulador local':!sensors.enabled?'Sin sensores':!portrait()?'Usar en vertical':!live?'Esperando orientación':!moving || !motion?.linear?'Inclinación disponible · pala sin datos':'Sensores activos';
   put('sourceBadge',sensorLabel);
   if(sensors.enabled && now-sensorStarted>3500 && !live && !base && !fault) put('hint','El navegador concedió acceso pero aún no entrega orientación válida.');
   put('gesture',!live || !base?'Pendiente de calibración':c.fault || (control.pulseEnd!==null?nameOf(control.active):touch?nameOf(touch):c.code===STOP?'Neutral':nameOf(c.code)));
+  if(control.held && !fault) put('hint',control.needNeutral?'Vuelve al centro y mantén neutral 250 ms.':'Listo para mover · mantén la habilitación y luego inclina el teléfono.');
   showState();
 }
 async function check(){
@@ -205,7 +210,7 @@ el('login').onsubmit=async e=>{
     put('account','Sesión activa · '+name);el('login').hidden=true;el('logout').hidden=false;
     put('catalog','Catálogo habilitado · '+[...api.catalog].map(([k,v])=>k+' '+v).join(' / '));
     const labOnly=[...labels.keys()].filter(code=>!api.catalog.has(code));
-    if(labOnly.length) el('catalog').append(' · Exclusivos de simulación para esta configuración: '+labOnly.join(', '));
+    if(labOnly.length) el('catalog').append(' · Fuera del catálogo físico habilitado; el registro requiere un comando activo en RDS: '+labOnly.join(', '));
     note('Sesión iniciada. Comprueba el indicador WSS antes de habilitar.');
   }catch(error){if(version===loginVersion){put('account',error.message);log('Sesión · '+error.message);}}
   finally{if(version===loginVersion){el('password').value='';el('submit').disabled=false;}}

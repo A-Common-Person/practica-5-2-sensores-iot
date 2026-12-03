@@ -14,7 +14,7 @@ export class Publication {
   }
   event(e) {
     const row=this.awaiting.get(e.id_evento);
-    if (!row || e.evento!=='gesto_simulado' || e.id_vehiculo!==vehicle || row.code!==e.codigo) return;
+    if (!row || e.evento!=='movimiento' || e.id_vehiculo!==vehicle || row.code!==e.codigo) return;
     row.ws=true; this.confirmed(e);
     if (row.http) this.finish(e.id_evento);
   }

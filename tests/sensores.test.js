@@ -76,11 +76,11 @@ test('Los 12 códigos del laboratorio funcionan con un catálogo físico reducid
     if(path==='/auth/login')return Response.json({access_token:'ensayo'});
     assert.equal(opts.headers.Authorization,'Bearer ensayo');
     if(path.endsWith('/comandos'))return Response.json([{id_vehiculo:1,activo:true,codigo:9,nombre:'DETENER'}]);
-    if(path.endsWith('/gestos')){
+    if(path.endsWith('/sensores/movimientos')){
       assert.equal(opts.method,'POST');
       const msg=JSON.parse(opts.body);
       assert.deepEqual(Object.keys(msg).sort(),['codigo','id_evento']);
-      return Response.json({evento:'gesto_simulado',id_vehiculo:1,...msg},{status:201});
+      return Response.json({evento:'movimiento',id_vehiculo:1,...msg},{status:201});
     }
     return Response.json({id_vehiculo:1,activo:true,nombre:'Ensayo'});
   });
@@ -99,7 +99,7 @@ test('STOP invalida acuse tardío y distingue WSS ajeno o de otra unidad',async(
   const api={publish(code,id){return new Promise(resolve=>calls.push({code,id,resolve}));}};
   const pub=new Publication(api,m=>logs.push(m),assert.fail,e=>matched.push(e.codigo));
   const move=pub.send(2),stop=pub.send(9);
-  for(const vehicle of [2,1]) pub.event({evento:'gesto_simulado',id_vehiculo:vehicle,codigo:2,id_evento:calls[0].id});
+  for(const vehicle of [2,1]) pub.event({evento:'movimiento',id_vehiculo:vehicle,codigo:2,id_evento:calls[0].id});
   calls[1].resolve();await stop;calls[0].resolve();await move;
   assert.deepEqual(matched,[2]);assert.match(logs.at(-1),/HTTP 201 · 9/);
   assert.ok(!logs.some(msg=>msg.startsWith('HTTP 201 · 2')));pub.clear();

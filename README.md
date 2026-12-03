@@ -8,8 +8,8 @@ El teléfono convierte orientación y aceleración en transiciones del catálogo
 
 1. Abre el sitio HTTPS directamente en el navegador, en posición vertical. Deja **Local · sin envío**. Pulsa **Activar sensores**, concede ambos permisos y comprueba α, β, γ y X, Y, Z. Android y iOS pueden entregar datos distintos. En iOS los permisos se solicitan al pulsar el botón. Los guiones indican datos ausentes.
 2. Sujeta el teléfono en una postura cómoda, quieto al menos medio segundo, y pulsa **Calibrar neutral**. Mantén presionado **Mantener habilitado** durante 250 ms en neutral. Inclina hacia delante y vuelve al centro. Deben figurar Avanzar (1) y DETENER (9) en la consola.
-3. Para publicar, selecciona **AWS · laboratorio sin ESP** e inicia sesión con tu cuenta CONTROL autorizada para la unidad. Espera **WSS Conectado · unidad 1**. Mantén la habilitación y repite el gesto. Consulta el gesto, la solicitud, el HTTP y el evento. Al soltar hay que volver a habilitar en neutral.
-4. En **Postman → New → WebSocket**, conecta `wss://vehiculo-iot-erik.duckdns.org/ws/vehiculos/1` antes de mover el teléfono. Deja Postman en la computadora. Cambiar de aplicación en el teléfono desarma el control. Compara el UUID del envío con el de `gesto_simulado`, su código, unidad y hora. El registro conserva el último movimiento propio al llegar un STOP. El primer `estado_actual` es la lectura inicial.
+3. Para publicar, selecciona **AWS · registro RDS sin ESP** e inicia sesión con tu cuenta CONTROL autorizada para la unidad. Espera **WSS Conectado · unidad 1**. Mantén la habilitación y repite el gesto. Consulta el gesto, la solicitud, el HTTP y el evento. Al soltar hay que volver a habilitar en neutral.
+4. En **Postman → New → WebSocket**, conecta `wss://vehiculo-iot-erik.duckdns.org/ws/vehiculos/1` antes de mover el teléfono. Deja Postman en la computadora. Cambiar de aplicación en el teléfono desarma el control. Compara el UUID del envío con el de `movimiento`, su código, unidad y hora. El registro conserva el último movimiento propio al llegar un STOP. El primer `estado_actual` es la lectura inicial.
 5. Para los controles táctiles, mantén la habilitación con un dedo y el botón con otro. **DETENER** o Escape desarman. Para volver a usar la app después de rotar la pantalla o de ocultar la pestaña, recalibra en vertical.
 
 ### Ensayo en escritorio
@@ -42,12 +42,12 @@ Origen REST `https://vehiculo-iot-erik.duckdns.org`. Origen web permitido `https
 | POST /auth/login | JSON con correo y password | 200 con access_token. 401 para credenciales rechazadas |
 | GET /vehiculos/1 | Bearer | 200 con id_vehiculo, activo y nombre |
 | GET /vehiculos/1/comandos | Bearer | 200 con filas que incluyen id_comando, codigo, activo y nombre. 401 sin sesión |
-| POST /vehiculos/1/laboratorio/gestos | Bearer, JSON con codigo entero e id_evento UUID v4 | 201 con evento gesto_simulado, id_vehiculo, codigo e id_evento. Se muestra el detalle de 403 o 422 |
+| POST /vehiculos/1/sensores/movimientos | Bearer, JSON con codigo entero e id_evento UUID v4 | 201 con evento movimiento, id_vehiculo, codigo e id_evento. Se muestra el detalle de 403 o 422 |
 | WSS /ws/vehiculos/1 | Postman externo: monitor público de la unidad 1. Pages: primera trama JSON con tipo autenticar y token de sesión | estado_actual al suscribirse y eventos posteriores con timestamp. Se correlacionan los propios por UUID, unidad, tipo y código |
 
-El GET de catálogo informa qué movimientos tiene habilitados la configuración física. La ruta de **laboratorio** tiene su propia lista de doce códigos originales y puede simularlos aunque alguno esté ausente en ese GET. Esta distinción corrige el problema anterior con Retroceder. Si el servidor devuelve 422 para un código de la tabla, consulta el detalle en la consola y verifica la versión desplegada de la ruta de laboratorio (corrección previa `5070f12`).
+El GET de catálogo informa los mandos habilitados para el modelo físico. El registro sensorial requiere un código original activo en el catálogo RDS de la unidad y una sesión con permiso de operación.
 
-El backend consulta permisos y catálogo en RDS y difunde el evento de laboratorio en WSS. Esta ruta no inserta el gesto en el historial físico. La consola es temporal. Un HTTP 201 acredita aceptación y el mensaje WSS acredita difusión. La ejecución por un motor y la persistencia de ese gesto requieren evidencias independientes. La ruta de órdenes físicas queda fuera del flujo.
+El servicio actualiza el estado y escribe el historial en una transacción RDS con origen SENSORES_5_2. Después del commit difunde movimiento con el nombre y código del catálogo, el UUID y la hora. Conserva el indicador conectado registrado en la base. La ESP permanece apagada.
 
 ### Fallos y recuperación
 

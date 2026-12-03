@@ -25,12 +25,12 @@ export function sensorManager(onPose,onMotion) {
     stop(); const run=version;
     if (!isSecureContext) throw Error('Abre la práctica mediante HTTPS.');
     const apis=[window.DeviceOrientationEvent,window.DeviceMotionEvent];
-    if (apis.some(api=>!api)) throw Error('Este navegador carece de sensores compatibles. Puedes usar el simulador local.');
-    const results=await Promise.all(apis.map(api=>typeof api.requestPermission==='function' ? api.requestPermission() : 'granted'));
+    if (!apis[0]) throw Error('Este navegador carece de orientación compatible.');
+    const results=await Promise.allSettled(apis.map(api=>api?.requestPermission ? api.requestPermission() : api ? 'granted' : 'unavailable'));
     if (run!==version) return;
-    if (results.some(r=>r!=='granted')) throw Error('Permiso denegado. Revisa los permisos de movimiento del navegador.');
+    if (results[0].value!=='granted') throw Error('Permiso de orientación denegado. Revisa los permisos del navegador.');
     window.addEventListener('deviceorientation',pose);
-    window.addEventListener('devicemotion',motion);
+    if(results[1].value==='granted') window.addEventListener('devicemotion',motion);
     enabled=true;
   }};
 }

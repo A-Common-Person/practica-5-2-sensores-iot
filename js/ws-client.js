@@ -1,5 +1,5 @@
 import {vehicle,wsUrl} from './config.js';
-const types=new Set(['estado_actual','movimiento','demo_movimiento','gesto_simulado']);
+const types=new Set(['estado_actual','movimiento','demo_movimiento']);
 export function monitor(status,receive,lost,sessionToken) {
   let socket=null, timer, retry, attempt=0;
   function close() {
