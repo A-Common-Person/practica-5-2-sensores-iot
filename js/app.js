@@ -161,20 +161,19 @@ window.addEventListener('keyup',e=>{if(hotkey && e.key.toLowerCase()==='h'){hotk
 el('armMode').onchange=()=>{
   disarm('Cambio de control del brazo');lastGesture=null;
   const mode=el('armMode').value;
-  el('armButtons').hidden=mode!=='buttons';
   el('manual').hidden=mode==='tilt';
   for(const id of ['up','down']) el(id).disabled=mode!=='shake';
-  put('armGuide',mode==='tilt'?'Inclina hacia delante para subir y hacia atrás para bajar. Vuelve al centro para detener. La conducción queda en pausa.':mode==='shake'?'Eleva o baja el teléfono y frena el gesto.':'Mantén habilitado y presiona Subir brazo o Bajar brazo con otro dedo.');
+  put('armGuide',mode==='tilt'?'Inclina hacia delante para subir y hacia atrás para bajar. Vuelve al centro para detener. La conducción queda en pausa.':mode==='shake'?'Eleva o baja el teléfono y frena el gesto.':'Selecciona un gesto para usar el brazo.');
 };
 el('armMode').onchange();
-for(const code of [5,6,...manualCodes]) {
-  const b=document.createElement('button'); b.textContent=code===5?'Subir brazo · 5':code===6?'Bajar brazo · 6':nameOf(code);b.dataset.code=code;
+for(const code of manualCodes) {
+  const b=document.createElement('button'); b.textContent=nameOf(code);b.dataset.code=code;
   bindHold(b,()=>{
     if(!control.held){note('Primero mantén la habilitación en neutral.');return;}
     if(touch!==null && touch!==code){disarm('Dos mandos simultáneos',true);return;}
     touch=code;
   },()=>{if(touch===code){touch=null;control.pending=null;control.transition(STOP);}});
-  el(code===5 || code===6?'armButtons':'manual').append(b);
+  el('manual').append(b);
 }
 el('stop').onclick=()=>{
   const active=control.held; disarm('DETENER manual'); fault='';
