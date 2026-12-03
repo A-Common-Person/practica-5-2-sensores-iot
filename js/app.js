@@ -69,8 +69,7 @@ function candidate(){
   return orientation(pose,base,lastGesture);
 }
 function evaluate(now) {
-  const armSwipe=touch===5 || touch===6;
-  const c=armSwipe ? {code:STOP} : candidate();
+  const c=candidate();
   const ok=canRead(now) && (!remote || (!simulation() && wsReady && api.token));
   if(control.held && (!ok || c.fault)) { disarm(c.fault ?? 'Faltan lecturas recientes o se perdió la conexión.',true); return; }
   const held=control.held;
@@ -78,7 +77,7 @@ function evaluate(now) {
     control.pending=null;
     return;
   }
-  const accel=el('armMode').value==='shake' && fresh(motion,now) ? motion : null;
+  const accel=fresh(motion,now) ? motion : null;
   if ((control.shake.sign || control.pulseEnd!==null) && !accel?.linear) {
     disarm('Aceleración perdida durante la sacudida',true); return;
   }
@@ -134,34 +133,23 @@ function arm(){
     note(c.fault && base ? c.fault : 'Se requiere calibración, posición neutral y lecturas recientes. En AWS, también sesión y WSS.'); return;
   }
   fault=''; el('hold').setAttribute('aria-pressed','true');
-  if(neutralPreparado(history,base,now) && (el('armMode').value!=='shake' || Math.abs(vertical(motion?.linear,pose) ?? 0)<rules.shake)) control.needNeutral=false;
+  if(neutralPreparado(history,base,now) && Math.abs(vertical(motion?.linear,pose) ?? 0)<rules.shake) control.needNeutral=false;
   note(control.needNeutral?'Mantén neutral hasta que aparezca Listo para inclinar.':'Listo para inclinar.'); showState();
 }
 function endHold(){if(control.held) disarm('Habilitación liberada · DETENER');}
-function bindHold(button,down,up,move){
-  let pointer=null, key=null, startY=0;
+function bindHold(button,down,up){
+  let pointer=null, key=null;
   button.onpointerdown=e=>{
     if(e.button!==0 || pointer!==null) return;
-    pointer=e.pointerId;startY=e.clientY;button.setPointerCapture(pointer);e.preventDefault();down();
+    pointer=e.pointerId;button.setPointerCapture(pointer);e.preventDefault();down();
   };
-  button.onpointermove=e=>{if(pointer===e.pointerId && move) move(e.clientY-startY);};
   function release(e){if(e.pointerId===pointer){pointer=null;up();}}
   button.onpointerup=button.onpointercancel=button.onlostpointercapture=release;
   button.onkeydown=e=>{if([' ','Enter'].includes(e.key)){e.preventDefault();if(!e.repeat){key=e.key;down();}}};
   button.onkeyup=e=>{if(e.key===key){key=null;up();}};
   button.onblur=()=>{if(key){key=null;up();}};
 }
-bindHold(el('hold'),arm,endHold,dy=>{
-  if(!control.held || control.needNeutral || el('armMode').value!=='drive') return;
-  const code=dy<=-28 ? 5 : dy>=28 ? 6 : null;
-  if(touch!==null && touch!==5 && touch!==6) return;
-  if(code===touch) return;
-  if(!code && Math.abs(dy)>14) return;
-  control.pending=null;
-  control.transition(STOP);
-  touch=code;
-  if(!code){control.needNeutral=true;control.neutralSince=null;}
-});
+bindHold(el('hold'),arm,endHold);
 let hotkey=false;
 window.addEventListener('keydown',e=>{
   if(e.key==='Escape'){e.preventDefault();el('stop').click();return;}
@@ -170,14 +158,6 @@ window.addEventListener('keydown',e=>{
   }
 });
 window.addEventListener('keyup',e=>{if(hotkey && e.key.toLowerCase()==='h'){hotkey=false;endHold();}});
-el('armMode').onchange=()=>{
-  disarm('Cambio de control del brazo');lastGesture=null;
-  const mode=el('armMode').value;
-  put('hold',mode==='drive'?'Mantener · deslizar ↕':'Mantener habilitado');
-  for(const id of ['up','down']) el(id).disabled=mode!=='shake';
-  put('armGuide',mode==='shake'?'Eleva o baja el teléfono y frena el gesto.':'Sin soltar la habilitación, desliza el dedo hacia arriba para subir el brazo o hacia abajo para bajarlo. Suelta para detener.');
-};
-el('armMode').onchange();
 for(const code of manualCodes) {
   const b=document.createElement('button'); b.textContent=nameOf(code);b.dataset.code=code;
   bindHold(b,()=>{
