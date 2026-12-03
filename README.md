@@ -23,8 +23,7 @@ Sirve la carpeta con Live Server o ejecuta `python -m http.server 5500 --bind 12
 | Inclinar hacia delante / hacia atrás | Avanzar / retroceder | 1 / 2 |
 | Inclinar a izquierda / derecha | Avance con una oruga en diagonal izquierda / derecha | 10 / 11 |
 | Rotar a izquierda / derecha | Girar la cabina a izquierda / derecha | 4 / 3 |
-| Solo conducción (predeterminado) | Brazo en reposo | — |
-| Inclinación suave hacia delante / atrás (modo solo brazo) | Subir / bajar desde 8° relativos, volver al centro para detener | 5 / 6 |
+| Deslizar el dedo sobre la habilitación hacia arriba / abajo (predeterminado) | Subir / bajar brazo. Mantener el desplazamiento 250 ms. Soltar para detener | 5 / 6 |
 | Sacudir arriba / abajo y frenar (opcional) | Subir / bajar brazo (pala) | 5 / 6 |
 | Volver a neutral / detener | DETENER | 9 |
 | Botones de diagonal izquierda / derecha | Diagonal izquierda / derecha | 10 / 11 |

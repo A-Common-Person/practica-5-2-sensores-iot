@@ -1,5 +1,5 @@
 import {labels, manualCodes, STOP, rules} from './config.js';
-import {relative,orientation,armTilt,calibrate,fresh,neutralPreparado} from './orientation-engine.js';
+import {relative,orientation,calibrate,fresh,neutralPreparado} from './orientation-engine.js';
 import {vertical} from './shake-engine.js';
 import {Controller} from './command-controller.js';
 import {Api} from './api-client.js';
@@ -66,10 +66,11 @@ function canRead(now){
   return (simulation() || (sensors.enabled && portrait())) && fresh(pose,now) && base;
 }
 function candidate(){
-  return el('armMode').value==='tilt' ? armTilt(pose,base,lastGesture) : orientation(pose,base,lastGesture);
+  return orientation(pose,base,lastGesture);
 }
 function evaluate(now) {
-  const c=candidate();
+  const armSwipe=touch===5 || touch===6;
+  const c=armSwipe ? {code:STOP} : candidate();
   const ok=canRead(now) && (!remote || (!simulation() && wsReady && api.token));
   if(control.held && (!ok || c.fault)) { disarm(c.fault ?? 'Faltan lecturas recientes o se perdió la conexión.',true); return; }
   const held=control.held;
@@ -137,19 +138,30 @@ function arm(){
   note(control.needNeutral?'Mantén neutral hasta que aparezca Listo para inclinar.':'Listo para inclinar.'); showState();
 }
 function endHold(){if(control.held) disarm('Habilitación liberada · DETENER');}
-function bindHold(button,down,up){
-  let pointer=null, key=null;
+function bindHold(button,down,up,move){
+  let pointer=null, key=null, startY=0;
   button.onpointerdown=e=>{
     if(e.button!==0 || pointer!==null) return;
-    pointer=e.pointerId;button.setPointerCapture(pointer);e.preventDefault();down();
+    pointer=e.pointerId;startY=e.clientY;button.setPointerCapture(pointer);e.preventDefault();down();
   };
+  button.onpointermove=e=>{if(pointer===e.pointerId && move) move(e.clientY-startY);};
   function release(e){if(e.pointerId===pointer){pointer=null;up();}}
   button.onpointerup=button.onpointercancel=button.onlostpointercapture=release;
   button.onkeydown=e=>{if([' ','Enter'].includes(e.key)){e.preventDefault();if(!e.repeat){key=e.key;down();}}};
   button.onkeyup=e=>{if(e.key===key){key=null;up();}};
   button.onblur=()=>{if(key){key=null;up();}};
 }
-bindHold(el('hold'),arm,endHold);
+bindHold(el('hold'),arm,endHold,dy=>{
+  if(!control.held || control.needNeutral || el('armMode').value!=='drive') return;
+  const code=dy<=-28 ? 5 : dy>=28 ? 6 : null;
+  if(touch!==null && touch!==5 && touch!==6) return;
+  if(code===touch) return;
+  if(!code && Math.abs(dy)>14) return;
+  control.pending=null;
+  control.transition(STOP);
+  touch=code;
+  if(!code){control.needNeutral=true;control.neutralSince=null;}
+});
 let hotkey=false;
 window.addEventListener('keydown',e=>{
   if(e.key==='Escape'){e.preventDefault();el('stop').click();return;}
@@ -161,9 +173,9 @@ window.addEventListener('keyup',e=>{if(hotkey && e.key.toLowerCase()==='h'){hotk
 el('armMode').onchange=()=>{
   disarm('Cambio de control del brazo');lastGesture=null;
   const mode=el('armMode').value;
-  el('manual').hidden=mode==='tilt';
+  put('hold',mode==='drive'?'Mantener · deslizar ↕':'Mantener habilitado');
   for(const id of ['up','down']) el(id).disabled=mode!=='shake';
-  put('armGuide',mode==='tilt'?'Inclina hacia delante para subir y hacia atrás para bajar. Vuelve al centro para detener. La conducción queda en pausa.':mode==='shake'?'Eleva o baja el teléfono y frena el gesto.':'Selecciona un gesto para usar el brazo.');
+  put('armGuide',mode==='shake'?'Eleva o baja el teléfono y frena el gesto.':'Sin soltar la habilitación, desliza el dedo hacia arriba para subir el brazo o hacia abajo para bajarlo. Suelta para detener.');
 };
 el('armMode').onchange();
 for(const code of manualCodes) {

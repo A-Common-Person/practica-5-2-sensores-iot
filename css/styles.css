@@ -11,3 +11,4 @@ button,select,input:not([type=range]){background:var(--raised);border-color:#626
 .note,.metrics span,.indicators span,.badge{background:#292f35;color:var(--text)}.note{border-color:var(--yellow)}.metrics span{border-color:var(--line)}.metrics b{color:#fff;font-family:'IBM Plex Mono',monospace}.badge{border:1px solid var(--line)}
 .scope{background-color:#191d21;color:#e5e7ea}.dial,.dial:before{border-color:#78828a}.tick{background:#191d21}.phone{background:#3b3524;border-color:var(--yellow);color:#ffda68}.phone i{background:var(--yellow)}.events details{border-color:var(--line)}input[type=range]{accent-color:var(--yellow)}
 .dock{border-top:1px solid var(--line)}
+.dock .hold{min-height:72px;touch-action:none}footer{padding-bottom:11rem}
